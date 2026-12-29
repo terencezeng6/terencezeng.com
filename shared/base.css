@@ -1,0 +1,1395 @@
+/* ==========================================================================
+   Shared Base Layout, Onyx Mauve Palette & Aligned 960px Header/Content
+   - Palette: BG #0d0d0d · FG #e4e4e4 · Accent #cba6f7 · Strict 4px grid.
+   - Landing page & 16px borderless unpinned top bar use Martian Mono with
+     variable weight governed by --font-weight (body[data-mono-weight]).
+   - Unified aligned central column: header and all section panels share
+     the exact same --content-max-width (960px) and --page-gutter so top bar
+     left and right edges stay flush with content across every viewport.
+   - Borderless animated 3-line hamburger menu icon on mobile/tablet that
+     morphs cleanly into an X when open.
+   - Section stage container supports desktop-only directional horizontal
+     page transitions without clipping focus rings at rest or overlapping
+     the footer during exit.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+  --bg: #0d0d0d;
+  --surface: #141414;
+  --surface-border: #292929;
+  --surface-hairline: #242424;
+  --fg: #e4e4e4;
+  --fg-muted: #a6a6a6;
+  --fg-dim: #8a8a8a;
+  --accent: #cba6f7;
+  --on-accent: #0d0d0d;
+
+  /* Prompt & nav tokens (strict Onyx Mauve) */
+  --prompt-user: #e4e4e4;
+  --prompt-sep: #e4e4e4;
+  --prompt-path: #cba6f7;
+  --prompt-sigil: #e4e4e4;
+  --prompt-verb: #cba6f7;
+  --prompt-arg: #e4e4e4;
+  --cursor-color: #cba6f7;
+
+  --link-hover-color: #cba6f7;
+  --link-underline-color: #cba6f7;
+  --slash-color: #e4e4e4;
+  --slash-hover-color: #cba6f7;
+  --icon-color: #e4e4e4;
+  --icon-hover-color: #cba6f7;
+  --icon-hover-border: #cba6f7;
+
+  --bg-base-rgb: 228, 228, 228;
+  --bg-accent-rgb: 203, 166, 247;
+
+  /* Locked mono font for landing, top bar, headings, dates, metadata, labels */
+  --font-family: 'Martian Mono', ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+  --font-weight: 300;
+  /* Body font defaults to Martian Mono 300; overridden on Outfit/Jost candidates */
+  --body-font: var(--font-family);
+  --body-weight: 300;
+
+  /* Landing state strict 4px-grid defaults (Desktop > 1360px) */
+  --prompt-size: 28px;
+  --dir-size: 20px;
+  --prompt-tracking: -0.025em;
+  --dir-tracking: -0.02em;
+  --cmd-slot: 19.4ch;
+
+  --stage-gap: 32px;
+  --dir-stack-gap: 8px;
+  --dir-pad-x: 8px;
+  --dir-pad-y: 4px;
+  --stage-shift: 64px;
+
+  /* Fixed 16px borderless unpinned top bar aligned to central column */
+  --dock-size: 16px;
+  --dock-dir-gap: 12px;
+  --dock-dir-pad-x: 8px;
+  --dock-pad-y: 20px;
+  --page-gutter: 32px;
+  --header-max-width: 960px;
+  --content-max-width: 960px;
+
+  /* Balanced 420ms motion profile tokens */
+  --ui-dur: 380ms;
+  --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --content-shift-y: 16px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-family);
+  font-weight: var(--font-weight);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Home state: single-viewport lock */
+html:has(body[data-view="home"]),
+body[data-view="home"] {
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Section state: clean vertical scrolling */
+html:has(body[data-view="section"]),
+body[data-view="section"] {
+  min-height: 100%;
+  min-height: 100dvh;
+  height: auto;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+/* Lock scroll while the mobile dropdown menu or gallery lightbox is open */
+html:has(body[data-view="section"]):has(.site-header.is-menu-open),
+html:has(.site-header.is-menu-open),
+body[data-view="section"]:has(.site-header.is-menu-open),
+body:has(.site-header.is-menu-open),
+html:has(body[data-view="section"]).is-lightbox-open,
+html:has(body.is-lightbox-open),
+html.is-lightbox-open,
+body[data-view="section"].is-lightbox-open,
+body.is-lightbox-open {
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dt,
+dd,
+figure,
+figcaption {
+  margin: 0;
+  font-weight: var(--font-weight);
+}
+
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  font-family: var(--font-family);
+  font-weight: var(--font-weight);
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* CRITICAL IMAGE RULE: ALL images across the site MUST remain FULL COLOR.
+   Gallery lazy-load images (.gal-img) animate opacity and blur during fade-in,
+   settling to full-color opacity: 1 and filter: none once .is-loaded is set. */
+img {
+  display: block;
+  max-width: 100%;
+}
+
+img:not(.gal-img) {
+  filter: none !important;
+  -webkit-filter: none !important;
+  opacity: 1 !important;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Instant snap class: suppresses CSS transitions during direct hash load / Back / Forward */
+body.is-instant-switch .social-nav--pinned,
+body.is-instant-switch .site-header,
+body.is-instant-switch .mobile-menu,
+body.is-instant-switch .mobile-menu-backdrop,
+body.is-instant-switch .section-stage,
+body.is-instant-switch .section-panel {
+  transition: none !important;
+}
+
+/* ==========================================================================
+   Background Diamond Dot Field Layer
+   ========================================================================== */
+
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.bg-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================================================
+   App Shell & Shared Header (Home Stage <-> Unpinned Single-Row Top Bar)
+   Always locked to Martian Mono 300.
+   ========================================================================== */
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+.site-header,
+.site-header *,
+.social-nav--pinned,
+.content-footer {
+  font-family: var(--font-family);
+  font-weight: var(--font-weight);
+}
+
+/* HOME VIEW: full-viewport centered stage (Balanced Left) */
+body[data-view="home"] .site-header {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  padding-bottom: 88px;
+  background-color: transparent;
+  border-bottom: 0;
+}
+
+body[data-view="home"] .site-header__inner {
+  position: relative;
+  left: var(--stage-shift);
+  width: fit-content;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: var(--stage-gap);
+}
+
+body[data-view="home"] .header-actions {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+}
+
+body[data-view="home"] .prompt-heading {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+body[data-view="home"] .dir-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--dir-stack-gap);
+  margin-left: calc(-1 * var(--dir-pad-x));
+}
+
+body[data-view="home"] .menu-toggle,
+body[data-view="home"] .mobile-menu {
+  display: none;
+}
+
+/* SECTION VIEW: 16px borderless, unpinned top navigation bar aligned to content */
+body[data-view="section"] .site-header {
+  position: relative;
+  top: auto;
+  z-index: 20;
+  width: 100%;
+  padding: var(--dock-pad-y) var(--page-gutter);
+  background-color: var(--bg);
+  border-bottom: 0;
+}
+
+body[data-view="section"] .site-header.is-menu-open {
+  z-index: 50;
+}
+
+body[data-view="section"] .site-header__inner {
+  position: relative;
+  left: 0;
+  width: 100%;
+  max-width: var(--header-max-width);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+body[data-view="section"] .prompt-heading {
+  font-size: var(--dock-size);
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: clip;
+  overflow-clip-margin: 4px;
+}
+
+body[data-view="section"] .prompt {
+  display: inline-flex;
+  align-items: baseline;
+  grid-template-columns: none;
+}
+
+body[data-view="section"] .prompt__track {
+  min-width: 0;
+}
+
+body[data-view="section"] .header-actions {
+  display: inline-flex;
+  align-items: baseline;
+  flex-shrink: 0;
+}
+
+body[data-view="section"] .dir-nav {
+  width: auto;
+}
+
+body[data-view="section"] .dir-list {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--dock-dir-gap);
+  margin-left: 0;
+  /* Visual optical alignment so extras/ ends flush with content right edge */
+  margin-right: calc(-1 * var(--dock-dir-pad-x));
+}
+
+body[data-view="section"] .dir-link {
+  font-size: var(--dock-size);
+  padding: var(--dir-pad-y) var(--dock-dir-pad-x);
+  line-height: 1.25;
+}
+
+body[data-view="section"] .dir-link::after {
+  left: var(--dock-dir-pad-x);
+  right: var(--dock-dir-pad-x);
+}
+
+body[data-view="section"] .menu-toggle {
+  display: none;
+}
+
+/* ==========================================================================
+   Terminal Prompt (Split Home Prefix + Subdirectory + Tight Interactive Button)
+   ========================================================================== */
+
+.prompt-heading {
+  font-family: var(--font-family);
+  font-size: var(--prompt-size);
+  font-weight: var(--font-weight);
+  line-height: 1.25;
+  max-width: 100%;
+  transform-origin: left top;
+}
+
+.prompt-heading:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.prompt {
+  display: inline-grid;
+  grid-template-columns: auto var(--cmd-slot);
+  column-gap: calc(1ch + var(--prompt-tracking));
+  align-items: baseline;
+  max-width: 100%;
+  font-family: var(--font-family);
+  font-size: inherit;
+  font-weight: var(--font-weight);
+  line-height: 1.25;
+  letter-spacing: var(--prompt-tracking);
+  text-align: left;
+  white-space: nowrap;
+  border-radius: 0;
+  transition: none;
+}
+
+.prompt__prefix {
+  display: inline-flex;
+  align-items: baseline;
+  flex-shrink: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: none;
+}
+
+body[data-view="home"] .prompt__prefix {
+  cursor: default;
+}
+
+body[data-view="section"] .prompt__prefix {
+  cursor: pointer;
+}
+
+.prompt__home {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  padding: 0;
+  border-radius: 0;
+  background-color: transparent;
+  transition: none;
+}
+
+body[data-view="section"] .prompt__home {
+  padding: var(--dir-pad-y) 0;
+}
+
+.prompt__home::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--link-underline-color);
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+.prompt__user {
+  color: var(--prompt-user);
+}
+
+.prompt__sep {
+  color: var(--prompt-sep);
+}
+
+.prompt__tilde {
+  color: var(--prompt-path);
+}
+
+.prompt__subdir {
+  color: var(--prompt-path);
+}
+
+.prompt__sigil {
+  color: var(--prompt-sigil);
+}
+
+/* Keyboard :focus-visible on prompt prefix in directory views */
+body[data-view="section"] .prompt__prefix:focus-visible .prompt__user,
+body[data-view="section"] .prompt__prefix:focus-visible .prompt__sep,
+body[data-view="section"] .prompt__prefix:focus-visible .prompt__tilde {
+  color: var(--link-hover-color);
+}
+
+body[data-view="section"] .prompt__prefix:focus-visible .prompt__home::after {
+  opacity: 1;
+}
+
+body[data-view="section"] .prompt__prefix:focus-visible .prompt__subdir {
+  color: var(--fg);
+}
+
+/* :active press feedback on ONLY terencezeng:~ (zero layout shift) */
+body[data-view="section"] .prompt__prefix:active .prompt__home {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+body[data-view="section"] .prompt__prefix:active .prompt__user,
+body[data-view="section"] .prompt__prefix:active .prompt__sep,
+body[data-view="section"] .prompt__prefix:active .prompt__tilde {
+  color: var(--on-accent);
+}
+
+body[data-view="section"] .prompt__prefix:active .prompt__home::after {
+  opacity: 0;
+}
+
+.prompt__track {
+  display: inline-flex;
+  align-items: baseline;
+  min-width: var(--cmd-slot);
+  white-space: nowrap;
+}
+
+.prompt__cmd {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: pre;
+  color: var(--prompt-arg);
+  transition: none;
+}
+
+.prompt__verb {
+  color: var(--prompt-verb);
+}
+
+.prompt__arg {
+  color: var(--prompt-arg);
+}
+
+/* ==========================================================================
+   Underline Terminal Cursor
+   ========================================================================== */
+
+.cursor {
+  display: inline-block;
+  flex-shrink: 0;
+  margin-left: 0;
+  background-color: var(--cursor-color);
+  animation: cursor-blink 1.08s steps(1, end) infinite;
+}
+
+.cursor--underline {
+  position: relative;
+  top: 0.14em;
+  width: calc(1ch + var(--prompt-tracking));
+  height: 2px;
+  vertical-align: baseline;
+  border-radius: 0;
+}
+
+@keyframes cursor-blink {
+  0%,
+  52% {
+    opacity: 1;
+  }
+  53%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   Directory Navigation Links
+   ========================================================================== */
+
+.dir-nav {
+  width: 100%;
+}
+
+.dir-link {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  padding: var(--dir-pad-y) var(--dir-pad-x);
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  font-family: var(--font-family);
+  font-size: var(--dir-size);
+  font-weight: var(--font-weight);
+  letter-spacing: var(--dir-tracking);
+  line-height: 1.35;
+  color: var(--fg);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: left top;
+  transition: none;
+}
+
+.dir-link::after {
+  content: '';
+  position: absolute;
+  left: var(--dir-pad-x);
+  right: var(--dir-pad-x);
+  bottom: 0;
+  height: 2px;
+  background-color: var(--link-underline-color);
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+.dir-link__name,
+.dir-link__slash {
+  transition: none;
+}
+
+.dir-link__slash {
+  color: var(--slash-color);
+}
+
+.dir-link.is-active {
+  color: var(--link-hover-color);
+  cursor: default;
+}
+
+.dir-link.is-active .dir-link__slash {
+  color: var(--slash-hover-color);
+}
+
+.dir-link.is-active::after {
+  opacity: 1;
+}
+
+.dir-link:not(.is-active):active {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.dir-link:not(.is-active):active .dir-link__slash {
+  color: var(--on-accent);
+}
+
+.dir-link:not(.is-active):active::after {
+  opacity: 0;
+}
+
+.dir-link:not(.is-active):focus-visible {
+  color: var(--link-hover-color);
+  background-color: transparent;
+}
+
+.dir-link:not(.is-active):focus-visible .dir-link__slash {
+  color: var(--slash-hover-color);
+}
+
+.dir-link:not(.is-active):focus-visible::after {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Borderless Animated Hamburger-to-X Mobile & Tablet Menu (<= 1024px or touch)
+   Lists ONLY the 4 directory links with zero extra labels.
+   ========================================================================== */
+
+.menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  margin-right: -9px;
+  border: 0;
+  background-color: transparent;
+  color: var(--fg);
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 160ms ease;
+}
+
+.menu-toggle[aria-expanded="true"],
+.menu-toggle:active {
+  color: var(--accent);
+}
+
+.menu-toggle:focus-visible {
+  color: var(--accent);
+}
+
+.hamburger {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 16px;
+}
+
+.hamburger__line {
+  position: absolute;
+  left: 0;
+  width: 22px;
+  height: 1.5px;
+  background-color: currentColor;
+  transform-origin: center;
+  transition: transform 220ms var(--ui-ease), opacity 160ms ease;
+}
+
+.hamburger__line--top {
+  top: 1px;
+}
+
+.hamburger__line--mid {
+  top: 7.25px;
+}
+
+.hamburger__line--bot {
+  top: 13.5px;
+}
+
+.menu-toggle[aria-expanded="true"] .hamburger__line--top {
+  transform: translateY(6.25px) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="true"] .hamburger__line--mid {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.menu-toggle[aria-expanded="true"] .hamburger__line--bot {
+  transform: translateY(-6.25px) rotate(-45deg);
+}
+
+.mobile-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  background-color: rgba(13, 13, 13, 0.76);
+  touch-action: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 160ms ease, visibility 0s linear 160ms;
+}
+
+.mobile-menu-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 160ms ease, visibility 0s linear 0s;
+}
+
+.mobile-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  max-height: calc(100vh - 64px);
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--bg);
+  padding: 8px var(--page-gutter) 20px;
+  transform: translateY(-4px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 160ms var(--ui-ease), opacity 140ms ease, visibility 0s linear 160ms;
+}
+
+.mobile-menu.is-open {
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform 160ms var(--ui-ease), opacity 140ms ease, visibility 0s linear 0s;
+}
+
+.mobile-menu__list {
+  width: 100%;
+  max-width: var(--header-max-width);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.mobile-menu__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 8px;
+  margin-left: -8px;
+  border: 0;
+  background-color: transparent;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: var(--dir-tracking);
+  color: var(--fg);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: none;
+}
+
+.mobile-menu__name {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 4px;
+}
+
+.mobile-menu__name::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--link-underline-color);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mobile-menu:focus {
+  outline: none;
+}
+
+.mobile-menu__link.is-active {
+  color: var(--accent);
+  background-color: transparent;
+  border: 0;
+  cursor: default;
+}
+
+.mobile-menu__link.is-active .mobile-menu__name::after {
+  opacity: 1;
+}
+
+.mobile-menu__link:not(.is-active):focus-visible {
+  color: var(--accent);
+}
+
+.mobile-menu__link:not(.is-active):active {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.mobile-menu__link:not(.is-active):active .mobile-menu__name::after {
+  opacity: 0;
+}
+
+/* ==========================================================================
+   Page Content Shell, Section Stage & Borderless Centered Social Footer
+   ========================================================================== */
+
+.page-content {
+  width: 100%;
+  max-width: calc(var(--content-max-width) + 2 * var(--page-gutter));
+  margin-inline: auto;
+  padding: 36px var(--page-gutter) 48px;
+  flex: 1 0 auto;
+}
+
+body[data-view="home"] .page-content {
+  display: none;
+}
+
+body[data-view="section"] .page-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.section-stage {
+  position: relative;
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.section-stage.is-swiping {
+  overflow: hidden;
+}
+
+.section-panel {
+  display: none;
+  flex: 0 0 auto;
+}
+
+.section-panel.is-visible {
+  display: block;
+}
+
+.section-panel.is-swiping-in {
+  position: relative;
+  z-index: 2;
+}
+
+.section-panel.is-swiping-out {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Borderless Centered Footer Anchored to Page / Viewport Bottom */
+.content-footer {
+  margin-top: auto;
+  padding-top: 56px;
+  border-top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.content-footer__socials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   Bottom-Centered Social Icons (Home View — Smoothly Fades Out in Directories)
+   ========================================================================== */
+
+.social-nav--pinned {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 32px;
+  margin-inline: auto;
+  width: fit-content;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  visibility: visible;
+  transition: opacity var(--ui-dur) var(--ui-ease),
+    transform var(--ui-dur) var(--ui-ease),
+    visibility 0s linear 0s;
+}
+
+body[data-view="section"] .social-nav--pinned {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity var(--ui-dur) var(--ui-ease),
+    transform var(--ui-dur) var(--ui-ease),
+    visibility 0s linear var(--ui-dur);
+}
+
+.social-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.social-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--icon-color);
+  -webkit-tap-highlight-color: transparent;
+  transition: none;
+}
+
+.social-link svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.social-link svg.fa-svg {
+  fill: currentColor;
+  stroke: none;
+}
+
+.social-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  color: var(--icon-hover-color);
+  border-color: var(--icon-hover-border);
+}
+
+.social-link:active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+/* ==========================================================================
+   Desktop-Only Hover Interactions (> 1024px AND hover: hover AND pointer: fine)
+   ========================================================================== */
+
+@media (min-width: 1024.02px) and (hover: hover) and (pointer: fine) {
+  body[data-view="section"] .prompt__prefix:hover .prompt__user,
+  body[data-view="section"] .prompt__prefix:hover .prompt__sep,
+  body[data-view="section"] .prompt__prefix:hover .prompt__tilde {
+    color: var(--link-hover-color);
+  }
+
+  body[data-view="section"] .prompt__prefix:hover .prompt__home::after {
+    opacity: 1;
+  }
+
+  body[data-view="section"] .prompt__prefix:hover .prompt__subdir {
+    color: var(--fg);
+  }
+
+  body[data-view="section"] .prompt__prefix:active .prompt__home {
+    background-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  body[data-view="section"] .prompt__prefix:active .prompt__user,
+  body[data-view="section"] .prompt__prefix:active .prompt__sep,
+  body[data-view="section"] .prompt__prefix:active .prompt__tilde {
+    color: var(--on-accent);
+  }
+
+  body[data-view="section"] .prompt__prefix:active .prompt__home::after {
+    opacity: 0;
+  }
+
+  .dir-link:not(.is-active):hover {
+    color: var(--link-hover-color);
+    background-color: transparent;
+  }
+
+  .dir-link:not(.is-active):hover .dir-link__slash {
+    color: var(--slash-hover-color);
+  }
+
+  .dir-link:not(.is-active):hover::after {
+    opacity: 1;
+  }
+
+  .social-link:hover {
+    color: var(--icon-hover-color);
+    border-color: var(--icon-hover-border);
+    background-color: transparent;
+  }
+
+  .dir-link:not(.is-active):active {
+    background-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .dir-link:not(.is-active):active .dir-link__slash {
+    color: var(--on-accent);
+  }
+
+  .dir-link:not(.is-active):active::after {
+    opacity: 0;
+  }
+
+  .social-link:active {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+/* ==========================================================================
+   Laptop Breakpoints (1025px-1360px)
+   ========================================================================== */
+
+@media (max-width: 1360px) and (min-width: 1280px) {
+  :root {
+    --prompt-size: 28px;
+    --dir-size: 20px;
+    --stage-gap: 28px;
+    --stage-shift: 48px;
+  }
+}
+
+@media (max-width: 1279.98px) and (min-width: 1024.02px) {
+  :root {
+    --prompt-size: 24px;
+    --dir-size: 16px;
+    --stage-gap: 24px;
+    --stage-shift: 32px;
+    --dock-size: 16px;
+    --dock-dir-gap: 8px;
+    --dock-dir-pad-x: 4px;
+    --dock-pad-y: 16px;
+    --page-gutter: 24px;
+  }
+
+  .page-content {
+    padding-top: 28px;
+    padding-bottom: 48px;
+  }
+}
+
+/* ==========================================================================
+   Mobile & Tablet Mode (<= 1024px OR hover: none OR pointer: coarse)
+   ========================================================================== */
+
+@media (max-width: 1024px), (hover: none), (pointer: coarse) {
+  :root {
+    --cmd-slot: 0px;
+    --prompt-size: 36px;
+    --dir-size: 24px;
+    --stage-gap: 36px;
+    --dir-stack-gap: 12px;
+    --dir-pad-x: 8px;
+    --dir-pad-y: 4px;
+    --stage-shift: 0px;
+    --dock-pad-y: 16px;
+    --page-gutter: 24px;
+  }
+
+  .prompt {
+    display: inline-flex;
+    align-items: baseline;
+  }
+
+  .prompt__track {
+    min-width: 0;
+  }
+
+  .prompt__cmd {
+    display: none;
+  }
+
+  body[data-view="home"] .dir-link::after {
+    display: none;
+  }
+
+  body[data-view="section"] .site-header__inner {
+    align-items: center;
+    gap: 12px;
+  }
+
+  body[data-view="section"] .prompt-heading {
+    font-size: 16px;
+  }
+
+  body[data-view="section"] .header-actions {
+    align-items: center;
+  }
+
+  body[data-view="section"] .dir-nav {
+    display: none;
+  }
+
+  body[data-view="section"] .menu-toggle {
+    display: inline-flex;
+  }
+
+  .social-list {
+    gap: 16px;
+  }
+
+  .social-link {
+    width: 48px;
+    height: 48px;
+  }
+
+  .social-link svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (max-width: 1024px) {
+  body[data-view="home"] .site-header {
+    padding: 24px;
+    padding-bottom: 88px;
+  }
+
+  body[data-view="home"] .social-nav--pinned {
+    bottom: 24px;
+  }
+
+  .page-content {
+    padding-top: 24px;
+    padding-bottom: 40px;
+  }
+}
+
+/* Standard Mobile Phones (<= 600px, e.g. 390x844) */
+@media (max-width: 600px) {
+  :root {
+    --prompt-size: 28px;
+    --dir-size: 20px;
+    --stage-gap: 28px;
+    --dir-stack-gap: 8px;
+    --dock-pad-y: 12px;
+    --page-gutter: 16px;
+  }
+
+  body[data-view="home"] .site-header {
+    padding: 16px;
+    padding-bottom: 88px;
+  }
+
+  body[data-view="section"] .prompt-heading {
+    font-size: 12px;
+  }
+
+  .mobile-menu {
+    padding-bottom: 16px;
+  }
+
+  .page-content {
+    padding-top: 20px;
+    padding-bottom: 36px;
+  }
+}
+
+/* Narrow Mobile Phones (<= 360px, e.g. 320x568) */
+@media (max-width: 360px) {
+  :root {
+    --prompt-size: 20px;
+    --dir-size: 16px;
+    --stage-gap: 24px;
+    --dir-stack-gap: 8px;
+    --dock-pad-y: 12px;
+    --page-gutter: 12px;
+  }
+
+  body[data-view="home"] .site-header {
+    padding: 12px;
+    padding-bottom: 84px;
+  }
+
+  body[data-view="section"] .prompt-heading {
+    font-size: 12px;
+    --prompt-tracking: -0.04em;
+    letter-spacing: -0.04em;
+  }
+
+  .menu-toggle {
+    width: 36px;
+    height: 36px;
+    margin-right: -7px;
+  }
+
+  .page-content {
+    padding-top: 16px;
+    padding-bottom: 32px;
+  }
+}
+
+/* Short Viewports (Landscape phones / short desktop windows, e.g. 667x375) */
+@media (max-height: 600px) {
+  :root {
+    --prompt-size: 24px;
+    --dir-size: 16px;
+    --stage-gap: 16px;
+    --dir-stack-gap: 4px;
+  }
+
+  body[data-view="home"] .site-header {
+    padding-top: 16px;
+  }
+}
+
+@media (max-height: 600px) and (max-width: 360px) {
+  :root {
+    --prompt-size: 20px;
+    --dir-size: 16px;
+  }
+}
+
+@media (max-height: 600px) and (min-width: 1024.02px) {
+  body[data-view="home"] .site-header {
+    padding-bottom: 64px;
+  }
+
+  body[data-view="home"] .social-nav--pinned {
+    bottom: 16px;
+  }
+}
+
+@media (max-height: 600px) and (max-width: 1024px) {
+  body[data-view="home"] .site-header {
+    padding-bottom: 76px;
+  }
+
+  body[data-view="home"] .social-nav--pinned {
+    bottom: 16px;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion & Forced Colors Accessibility
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
+    opacity: 1;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .bg-canvas {
+    display: none;
+  }
+
+  .cursor {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+
+  .hamburger__line {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+
+  .menu-toggle[aria-expanded="true"] .hamburger__line,
+  .menu-toggle:focus-visible .hamburger__line,
+  .menu-toggle:active .hamburger__line {
+    background-color: Highlight;
+  }
+
+  body[data-view="section"] .prompt__prefix:hover .prompt__home::after,
+  body[data-view="section"] .prompt__prefix:focus-visible .prompt__home::after,
+  .dir-link:hover::after,
+  .dir-link:focus-visible::after,
+  .dir-link.is-active::after,
+  .mobile-menu__link.is-active .mobile-menu__name::after {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+
+  body[data-view="section"] .prompt__prefix:active .prompt__home,
+  .dir-link:not(.is-active):active,
+  .social-link:active,
+  .mobile-menu__link:not(.is-active):active {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  body[data-view="section"] .prompt__prefix:active .prompt__user,
+  body[data-view="section"] .prompt__prefix:active .prompt__sep,
+  body[data-view="section"] .prompt__prefix:active .prompt__tilde,
+  .dir-link:not(.is-active):active .dir-link__slash {
+    color: HighlightText;
+  }
+
+  body[data-view="section"] .prompt__prefix:active .prompt__home::after,
+  .dir-link:not(.is-active):active::after,
+  .mobile-menu__link:not(.is-active):active .mobile-menu__name::after {
+    opacity: 0;
+  }
+
+  .social-link:focus-visible {
+    border-color: Highlight;
+  }
+
+  .mobile-menu {
+    border-bottom: 1px solid CanvasText;
+  }
+}
