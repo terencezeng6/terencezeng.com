@@ -12,7 +12,7 @@
        tablet, direct URL loads, home transitions, browser Back/Forward, and
        reduced-motion never play horizontal swipes.
    - Emits CustomEvent('portfolio:sectionchange', { detail: { section } })
-     whenever a section becomes active (including initial hash load) so gallery
+     whenever a section becomes active (including initial path or hash load) so gallery
      layouts can measure and lay out cleanly once visible.
    - Drag-away safety: focus previews are guarded by keyboard modality and
      :focus-visible across dir links, social links, and prompt reset.
@@ -51,12 +51,77 @@
   let desktopHoverMedia = null;
   let reducedMotionMedia = null;
 
+  function canUsePathRouting() {
+    return window.location.protocol === 'http:' || window.location.protocol === 'https:';
+  }
+
   function parseHashSection(hash) {
     if (!hash) {
       return '';
     }
     const cleaned = hash.replace(/^#\/?/, '').replace(/\/$/, '').toLowerCase();
     return VALID_SECTIONS.indexOf(cleaned) !== -1 ? cleaned : '';
+  }
+
+  function parsePathSection(pathname) {
+    if (!pathname) {
+      return '';
+    }
+    const cleaned = pathname.replace(/^\//, '').replace(/\.html$/i, '').replace(/\/$/, '').toLowerCase();
+    return VALID_SECTIONS.indexOf(cleaned) !== -1 ? cleaned : '';
+  }
+
+  function parseRedirectParam(search) {
+    if (!search) {
+      return '';
+    }
+    try {
+      const params = new URLSearchParams(search);
+      const raw = (params.get('_route') || '').toLowerCase();
+      return VALID_SECTIONS.indexOf(raw) !== -1 ? raw : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function buildCleanSearch(search) {
+    if (!search) {
+      return '';
+    }
+    try {
+      const params = new URLSearchParams(search);
+      params.delete('_route');
+      const remaining = params.toString();
+      return remaining ? ('?' + remaining) : '';
+    } catch (_) {
+      return search;
+    }
+  }
+
+  function resolveLocationSection() {
+    const fromParam = parseRedirectParam(window.location.search);
+    if (fromParam) {
+      return fromParam;
+    }
+    const fromHash = parseHashSection(window.location.hash);
+    if (fromHash) {
+      return fromHash;
+    }
+    if (canUsePathRouting()) {
+      return parsePathSection(window.location.pathname);
+    }
+    return '';
+  }
+
+  function buildTargetUrl(section) {
+    const cleanSearch = buildCleanSearch(window.location.search);
+    if (canUsePathRouting()) {
+      const nextPath = section ? ('/' + section) : '/';
+      return nextPath + cleanSearch;
+    }
+    const nextHash = section ? ('#' + section) : '';
+    const base = window.location.pathname + cleanSearch;
+    return nextHash ? (base + nextHash) : base;
   }
 
   function isEmbedded() {
@@ -900,14 +965,13 @@
       if (!window.history || typeof window.history.pushState !== 'function') {
         return;
       }
-      const nextHash = section ? ('#' + section) : '';
-      const currentHash = window.location.hash || '';
-      if (currentHash === nextHash) {
+      const nextUrl = buildTargetUrl(section);
+      const currentUrl = window.location.pathname + window.location.search + (window.location.hash || '');
+      if (currentUrl === nextUrl) {
         return;
       }
-      const base = window.location.pathname + window.location.search;
       try {
-        window.history.pushState({ section: section }, '', nextHash ? (base + nextHash) : base);
+        window.history.pushState({ section: section }, '', nextUrl);
       } catch (_) {
         // Fallback for restricted opaque origins.
       }
@@ -917,10 +981,13 @@
       if (!window.history || typeof window.history.replaceState !== 'function') {
         return;
       }
-      const nextHash = section ? ('#' + section) : '';
-      const base = window.location.pathname + window.location.search;
+      const nextUrl = buildTargetUrl(section);
+      const currentUrl = window.location.pathname + window.location.search + (window.location.hash || '');
+      if (currentUrl === nextUrl) {
+        return;
+      }
       try {
-        window.history.replaceState({ section: section }, '', nextHash ? (base + nextHash) : base);
+        window.history.replaceState({ section: section }, '', nextUrl);
       } catch (_) {
         // Ignore restricted origin errors.
       }
@@ -1949,7 +2016,12 @@
     }
 
     function handleHistoryNavigation() {
-      const targetSection = parseHashSection(window.location.hash);
+      const hadSectionHash = Boolean(parseHashSection(window.location.hash));
+      const hadRedirectParam = Boolean(parseRedirectParam(window.location.search));
+      const targetSection = resolveLocationSection();
+      if (canUsePathRouting() && (hadSectionHash || hadRedirectParam)) {
+        replaceHistoryState(targetSection);
+      }
       if ((targetSection && currentView === 'section' && currentSection === targetSection) ||
           (!targetSection && currentView === 'home')) {
         return;
@@ -2015,7 +2087,9 @@
       replaceHistoryState(initialSection);
       snapToTarget(initialSection, true);
     } else {
-      replaceHistoryState('');
+      if (parseRedirectParam(window.location.search) || (canUsePathRouting() && window.location.pathname !== '/')) {
+        replaceHistoryState('');
+      }
       updateNavActiveState();
       document.body.setAttribute('data-last-nav-mode', 'instant');
       document.body.setAttribute('data-last-swipe-dir', 'none');
@@ -2025,7 +2099,7 @@
 
 
   document.addEventListener('DOMContentLoaded', function () {
-    const initialSection = parseHashSection(window.location.hash);
+    const initialSection = resolveLocationSection();
     if (initialSection) {
       document.body.classList.add('is-instant-switch');
       document.body.setAttribute('data-view', 'section');

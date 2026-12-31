@@ -1,7 +1,7 @@
 /* Generated gallery manifest (148 photos, 800px WebP thumbnails + full-res originals, newest first). */
 (function () {
   'use strict';
-  const BASE = 'https://terencezeng6.github.io/gallery/';
+  const BASE = 'https://terencezeng6.github.io/gallery-v1/';
   const RAW = [
     [1, "assets/thumbnails/images_clean_spring%202025%20compressed_20250818_123108~4-min.jpg.webp", "images_clean/spring%202025%20compressed/20250818_123108~4-min.jpg", 800, 600, "August 18, 2025", 2025, "western tiger swallowtail"],
     [2, "assets/thumbnails/images_clean_spring%202025%20compressed_20250803_133308-min.jpg.webp", "images_clean/spring%202025%20compressed/20250803_133308-min.jpg", 800, 1067, "August 3, 2025", 2025, ""],

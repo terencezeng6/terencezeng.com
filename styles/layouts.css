@@ -842,3 +842,83 @@ body[data-jost-weight="450"] {
     color: CanvasText;
   }
 }
+
+/* ==========================================================================
+   404 Fallback Page
+   ========================================================================== */
+
+html.is-redirecting {
+  visibility: hidden;
+}
+
+.not-found {
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: calc(var(--content-max-width) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: 64px var(--page-gutter);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.not-found__code {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: 16px;
+  color: var(--accent);
+}
+
+.not-found__title {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: 24px;
+  font-weight: var(--font-weight);
+  color: var(--fg);
+}
+
+.not-found__desc {
+  margin: 0 0 12px;
+  font-family: var(--body-font);
+  font-size: 16px;
+  font-weight: var(--body-weight);
+  color: var(--fg-muted);
+}
+
+.not-found__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.not-found__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-family: var(--font-family);
+  font-size: 16px;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.not-found__link:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 1024.02px) and (hover: hover) and (pointer: fine) {
+  .not-found__link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.not-found__link:active {
+  background-color: var(--accent);
+  color: var(--on-accent);
+  text-decoration: none;
+}
